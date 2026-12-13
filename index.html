@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="Split long documents into smaller, aligned odd and even print passes, right in your browser.">
+  <title>Duplex — Print Batch Studio</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Duplex home"><span class="brand-icon" data-icon="layers"></span>Duplex<span class="brand-divider"></span><span class="brand-note">Print Batch Studio</span></a>
+      <button class="help-link" id="open-help" type="button"><span data-icon="circle-help"></span> How it works</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Print in batches.</h1>
+      <p>Turn a long document into paired print passes for manual two-sided printing.</p>
+    </section>
+    <ol class="progress" aria-label="Print setup progress">
+      <li aria-current="step"><span>1</span> Document</li>
+      <li><span>2</span> Batch setup</li>
+      <li><span>3</span> Download</li>
+    </ol>
+
+    <section class="card stage" id="document-stage" aria-labelledby="document-title">
+      <div class="section-heading"><h2 id="document-title" tabindex="-1">Add your document</h2><p>Use a PDF, DOCX, RTF, or TXT file.</p></div>
+      <input id="file-input" type="file" accept=".pdf,.docx,.rtf,.txt" hidden>
+      <button class="drop-zone" id="drop-zone" type="button">
+        <span class="upload-icon" aria-hidden="true">
+          <span id="upload-glyph" data-icon="upload"></span>
+          <span id="upload-spinner" class="upload-spinner" hidden></span>
+        </span>
+        <strong id="drop-title">Drop your document here</strong>
+        <span id="drop-caption">or <span class="browse">browse files</span></span>
+      </button>
+      <span id="upload-status" class="sr-only" role="status"></span>
+      <div id="verified" class="verified" role="status" hidden><span data-icon="circle-check"></span><span id="verified-text"></span></div>
+      <p class="notice" id="file-notice" role="status" hidden></p>
+      <div class="stage-footer">
+        <button class="text-button" id="sample" type="button">Try a sample <span data-icon="arrow-up-right"></span></button>
+        <button class="primary" id="continue-setup" type="button" disabled>Continue <span data-icon="arrow-right"></span></button>
+      </div>
+    </section>
+
+    <section class="card stage" id="setup-stage" aria-labelledby="settings-title" hidden>
+      <div class="section-heading"><h2 id="settings-title" tabindex="-1">Set up your batches</h2><p>Choose how many sheets to feed at a time and how to order the second pass.</p></div>
+      <div class="setup-grid">
+        <div class="settings">
+          <div class="setting"><div><label for="sheets">Sheets per batch</label><p id="sheets-hint">Sized automatically for your printable page count.</p><button class="text-button" id="automatic-sheets" type="button" hidden>Use automatic size</button></div><div class="stepper"><button id="minus" type="button" aria-label="Decrease sheets" data-icon="minus"></button><input id="sheets" aria-describedby="sheets-hint" type="number" min="1" max="500" value="10" inputmode="numeric" required><button id="plus" type="button" aria-label="Increase sheets" data-icon="plus"></button></div></div>
+          <fieldset class="setting order"><legend class="sr-only">Even-page order</legend><div><strong aria-hidden="true">Even-page order</strong><p>Match the way your printer feeds the stack.</p></div><div class="segments"><label><input type="radio" name="order" value="forward" checked><span>Forward</span></label><label><input type="radio" name="order" value="reverse"><span>Reverse</span></label></div></fieldset>
+          <p id="setup-summary" class="summary" aria-live="polite"></p>
+        </div>
+        <section class="document-viewer" aria-labelledby="document-pages-title">
+          <div class="viewer-heading">
+            <div><h3 id="document-pages-title">Document pages</h3><p id="page-count" role="status"></p></div>
+            <div class="viewer-tools">
+              <form id="page-jump" class="page-jump">
+                <label for="jump-page">Go to page</label>
+                <input id="jump-page" type="number" min="1" step="1" required inputmode="numeric" aria-controls="page-list">
+                <button type="submit">Go</button>
+              </form>
+              <button class="text-button" id="show-pairs" type="button" aria-expanded="false" aria-controls="pass-preview">Preview print passes</button>
+            </div>
+          </div>
+          <div class="bulk-options" role="group" aria-label="Bulk page edits">
+            <div class="bulk-fields">
+              <label for="bulk-scope">Apply to <select id="bulk-scope"><option value="all">All pages</option><option value="range">Page range</option></select></label>
+              <label for="bulk-pages" id="bulk-range" hidden>Page numbers or ranges <input id="bulk-pages" type="text" placeholder="1, 4–6"></label>
+              <label for="bulk-action">Change <select id="bulk-action"><option value="skip">Skip pages</option><option value="include">Include pages</option></select></label>
+              <button class="text-button" id="bulk-apply" type="button">Apply to all pages</button>
+            </div>
+            <p id="bulk-status" class="notice" role="status" hidden></p>
+            <p id="page-status" class="notice" role="status" hidden></p>
+          </div>
+          <div class="document-scroll" id="page-list" role="region" aria-label="Scrollable document preview" tabindex="0"></div>
+        </section>
+        <div class="preview" id="pass-preview" hidden>
+          <div class="preview-heading"><label for="preview-batch">Print passes</label><div class="preview-selects"><select id="preview-batch" aria-label="Batch to preview"></select><select id="preview-position" aria-label="Position in each pass"></select></div></div>
+          <div class="preview-pages" id="preview-pages">
+            <figure><div class="thumbnail" id="odd-thumbnail"></div><figcaption><strong>Odd pass</strong><span id="odd-caption"></span></figcaption></figure>
+            <figure><div class="thumbnail" id="even-thumbnail"></div><figcaption><strong>Even pass</strong><span id="even-caption"></span></figcaption></figure>
+          </div>
+          <p id="preview-status" class="preview-status" role="status">Pages shown in print order</p>
+        </div>
+      </div>
+      <div class="stage-footer">
+        <button class="text-button back" id="back-document" type="button"><span data-icon="arrow-left"></span> Document</button>
+        <button class="primary" id="continue-download" type="button">Continue <span data-icon="arrow-right"></span></button>
+      </div>
+    </section>
+
+    <section class="card stage" id="download-stage" aria-labelledby="output-title" hidden>
+      <div class="section-heading"><h2 id="output-title" tabindex="-1">Download your batches</h2><p id="summary" class="summary" role="status"></p></div>
+      <div class="batch-list" id="batches" aria-label="Individual print passes"></div>
+      <p class="output-note"><span data-icon="info"></span><span>Print opens the batch PDF in a new tab. Use the PDF viewer’s Print command (⌘P or Ctrl+P), then mark the batch Done. Print single-sided and reload the stack for the next even batch. Leave blank-page skipping off.</span></p>
+      <div class="stage-footer">
+        <button class="text-button back" id="back-setup" type="button"><span data-icon="arrow-left"></span> Batch setup</button>
+        <button class="primary" id="download" type="button" disabled><span data-icon="download"></span><span id="download-label">Download all as ZIP</span></button>
+      </div>
+      <p class="output-status" id="output-status" role="status" hidden></p>
+    </section>
+    <footer><span data-icon="lock-keyhole"></span> Files stay on your device</footer>
+  </main>
+  <dialog id="help">
+    <form method="dialog"><button class="close" aria-label="Close" data-icon="x"></button></form>
+    <h2>How to print a batch</h2>
+    <ol>
+      <li>Open a batch’s <strong>Odd</strong> PDF and print all pages with two-sided printing turned off.</li>
+      <li>Reload the printed stack, then print all pages of that batch’s <strong>Even</strong> PDF. Turn off any setting that skips blank pages.</li>
+      <li>Repeat for the remaining batches. If your printer feeds the last sheet first, select <strong>Reverse</strong> for the even pass. A two-sheet test helps confirm stack direction and which side faces up.</li>
+    </ol>
+    <p>DOCX, RTF, and TXT imports use plain-text layout. To preserve original formatting, export your document to PDF before importing it here.</p>
+  </dialog>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
